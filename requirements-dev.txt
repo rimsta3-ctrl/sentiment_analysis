@@ -1,0 +1,12 @@
+# Everything the test suite needs. No torch: tests that need it are skipped without it.
+pandas>=2.0
+scikit-learn==1.9.1
+joblib>=1.3
+matplotlib>=3.7
+nltk>=3.8
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.7
+pytest>=8.0
+httpx>=0.27
+httpx2>=2.0

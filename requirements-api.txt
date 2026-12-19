@@ -1,0 +1,6 @@
+# Runtime dependencies of the API image. The transformer is optional (see Dockerfile).
+# scikit-learn is pinned because the .joblib models are pickles tied to the version that saved them.
+scikit-learn==1.9.1
+joblib>=1.3
+fastapi>=0.110
+uvicorn>=0.29

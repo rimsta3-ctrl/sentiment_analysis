@@ -10,18 +10,19 @@ import os
 import sys
 import joblib
 import numpy as np
+import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-from sklearn.model_selection import learning_curve, train_test_split
-from sklearn.metrics import classification_report, accuracy_score, f1_score
+from sklearn.model_selection import learning_curve
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from preprocessing import clean_series
-from data_loader import load_data
+from data_loader import load_splits
+from evaluate import RESULTS_DIR, compute_metrics, record_run
 
 
 def build_pipeline(max_features: int = 20000, ngram_range=(1, 2), C: float = 1.0) -> Pipeline:
@@ -75,69 +76,77 @@ def plot_learning_curve(pipeline, X, y, out_path: str = None, cv: int = 5):
 
 def train_baseline(source: str = "sample", model_out: str = None,
                     val_size: float = 0.15, plot_curve: bool = True,
-                    curve_out: str = "outputs/learning_curve.png"):
-    train_df, test_df = load_data(source)
-
-    # Extra split off a validation set from the training data, so the test
-    # set stays untouched until final evaluation.
-    train_df, val_df = train_test_split(
-        train_df, test_size=val_size, random_state=42, stratify=train_df["label"]
-    )
+                    curve_out: str = "outputs/learning_curve.png",
+                    c_grid=(0.25, 0.5, 1.0, 2.0, 4.0), run_test: bool = True,
+                    results_dir: str = RESULTS_DIR):
+    """
+    Picks C on the validation set, then scores the chosen model on the test
+    set once. Use run_test=False while experimenting.
+    """
+    train_df, val_df, test_df = load_splits(source, val_size=val_size)
 
     is_twitter = source == "twitter"
     clean_kwargs = {"remove_mentions": True, "remove_hashtag_symbol": True} if is_twitter else {}
 
-    X_train = clean_series(train_df["text"], **clean_kwargs)
-    y_train = train_df["label"]
-    X_val = clean_series(val_df["text"], **clean_kwargs)
-    y_val = val_df["label"]
-    X_test = clean_series(test_df["text"], **clean_kwargs)
-    y_test = test_df["label"]
+    X_train, y_train = clean_series(train_df["text"], **clean_kwargs), train_df["label"]
+    X_val, y_val = clean_series(val_df["text"], **clean_kwargs), val_df["label"]
 
-    pipeline = build_pipeline()
-    pipeline.fit(X_train, y_train)
+    # --- model selection: validation only ---
+    best = None
+    for C in c_grid:
+        candidate = build_pipeline(C=C).fit(X_train, y_train)
+        metrics = compute_metrics(y_val, candidate.predict(X_val))
+        print(f"C={C:<5} validation accuracy={metrics['accuracy']:.4f} f1={metrics['f1']:.4f}")
+        if best is None or metrics["f1"] > best[2]["f1"]:
+            best = (C, candidate, metrics)
+    best_C, pipeline, val_metrics = best
+    print(f"Selected C={best_C}")
+    result = {"C": best_C, "validation": val_metrics}
 
-    val_preds = pipeline.predict(X_val)
-    print("--- Validation set ---")
-    print(f"Accuracy: {accuracy_score(y_val, val_preds):.4f} | F1: {f1_score(y_val, val_preds):.4f}")
-
-    preds = pipeline.predict(X_test)
-    acc = accuracy_score(y_test, preds)
-    f1 = f1_score(y_test, preds)
-
-    print("--- Test set ---")
-    print(f"Accuracy: {acc:.4f}")
-    print(f"F1 score: {f1:.4f}")
-    print(classification_report(y_test, preds, target_names=["negative", "positive"]))
+    # --- final evaluation: the only use of the test set ---
+    if run_test:
+        proba = pipeline.predict_proba(clean_series(test_df["text"], **clean_kwargs))[:, 1]
+        dataset = source if source in ("sample", "imdb", "twitter") else "custom"
+        run = record_run("baseline", dataset, test_df["text"], test_df["label"], proba, val_metrics,
+                         config={"C": best_C, "n_train": len(train_df), "n_val": len(val_df)},
+                         results_dir=results_dir)
+        result["test"] = run["test"]
+        print(f"Test accuracy: {run['test']['accuracy']:.4f} | F1: {run['test']['f1']:.4f}")
 
     if plot_curve:
         # Learning curve is computed on train+val combined via internal CV folds.
-        import pandas as pd
-        X_curve = clean_series(
-            pd.concat([train_df["text"], val_df["text"]], ignore_index=True), **clean_kwargs
-        )
+        X_curve = pd.concat([X_train, X_val], ignore_index=True)
         y_curve = pd.concat([y_train, y_val], ignore_index=True)
-        plot_learning_curve(build_pipeline(), X_curve, y_curve, out_path=curve_out)
+        plot_learning_curve(build_pipeline(C=best_C), X_curve, y_curve, out_path=curve_out)
 
     if model_out:
-        os.makedirs(os.path.dirname(model_out), exist_ok=True)
+        os.makedirs(os.path.dirname(os.path.abspath(model_out)), exist_ok=True)
         joblib.dump(pipeline, model_out)
         print(f"Model saved to {model_out}")
 
-    return pipeline, {"val_accuracy": accuracy_score(y_val, val_preds), "accuracy": acc, "f1": f1}
+    return pipeline, result
+
+
+# One file per dataset, so a smoke test on the sample never replaces the real model.
+DEFAULT_MODEL_PATHS = {
+    "imdb": "models/baseline_tfidf_logreg.joblib",
+    "twitter": "models/baseline_twitter.joblib",
+    "sample": "models/baseline_sample.joblib",
+}
 
 
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", default="sample", help="'sample', 'imdb', 'twitter', or a CSV path")
-    parser.add_argument("--model-out", default="models/baseline_tfidf_logreg.joblib")
+    parser.add_argument("--model-out", default=None, help="default: one file per dataset in models/")
     parser.add_argument("--no-curve", action="store_true", help="skip the learning curve plot")
+    parser.add_argument("--skip-test", action="store_true", help="validation only; leaves the test set untouched")
     args = parser.parse_args()
 
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    model_out = os.path.join(here, args.model_out) if not os.path.isabs(args.model_out) else args.model_out
-    curve_out = os.path.join(here, "outputs/learning_curve.png")
+    model_out = args.model_out or DEFAULT_MODEL_PATHS.get(args.source, "models/baseline_custom.joblib")
+    model_out = os.path.join(here, model_out)  # an absolute path wins over `here`
 
-    train_baseline(source=args.source, model_out=model_out,
-                   plot_curve=not args.no_curve, curve_out=curve_out)
+    train_baseline(source=args.source, model_out=model_out, plot_curve=not args.no_curve,
+                   curve_out=os.path.join(here, "outputs/learning_curve.png"), run_test=not args.skip_test)

@@ -7,7 +7,7 @@ venv/
 
 # Trained models (can be large; regenerate via the training scripts instead)
 models/*.joblib
-models/distilbert_sentiment/
+models/distilbert_*/
 outputs/transformer_ckpts/
 
 # Generated outputs
@@ -20,3 +20,10 @@ nltk_data/
 .DS_Store
 .vscode/
 .idea/
+
+# Secrets and caches
+.env
+.pytest_cache/
+
+# Full lists of misclassified texts (large for IMDB); the sampled errors_*.csv are kept
+results/misclassified_*.csv

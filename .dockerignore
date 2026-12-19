@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.venv
+venv
+**/__pycache__
+.pytest_cache
+data
+outputs
+results
+notebooks
+tests
+models/baseline_twitter.joblib
+models/distilbert_twitter

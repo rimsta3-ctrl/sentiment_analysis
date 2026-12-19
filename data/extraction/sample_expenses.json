@@ -1,0 +1,62 @@
+[
+  {
+    "description": "Team lunch",
+    "category": "meals",
+    "amount": 42.5,
+    "currency": "EUR"
+  },
+  {
+    "description": "Client dinner",
+    "category": "meals",
+    "amount": 50,
+    "currency": "EUR"
+  },
+  {
+    "description": "Project kick-off dinner",
+    "category": "meals",
+    "amount": 215,
+    "currency": "EUR"
+  },
+  {
+    "description": "Hotel in Lyon, 1 night",
+    "category": "lodging",
+    "amount": 165,
+    "currency": "EUR"
+  },
+  {
+    "description": "Flight Paris-Stockholm",
+    "category": "flights",
+    "amount": 640,
+    "currency": "EUR"
+  },
+  {
+    "description": "Flight to New York",
+    "category": "flights",
+    "amount": 890,
+    "currency": "USD"
+  },
+  {
+    "description": "Airport taxi",
+    "category": "ground_transport",
+    "amount": 38,
+    "currency": "EUR"
+  },
+  {
+    "description": "Design tool licence",
+    "category": "software",
+    "amount": 1200,
+    "currency": "EUR"
+  },
+  {
+    "description": "Printer paper",
+    "category": "office_supplies",
+    "amount": 18.9,
+    "currency": "EUR"
+  },
+  {
+    "description": "Security course",
+    "category": "training",
+    "amount": 950,
+    "currency": "EUR"
+  }
+]
