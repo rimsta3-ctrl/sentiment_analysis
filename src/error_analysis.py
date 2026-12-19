@@ -27,6 +27,7 @@ CAUSES = {
     "mixed": "Positive and negative content in the same text",
     "no_signal": "Nothing in the text reveals the label (neutral, or context is missing)",
     "missed_cue": "A clear sentiment word or phrase is present, but the model missed or underweighted it",
+    "truncated": "The verdict comes after the 256 tokens DistilBERT reads",
     "label_noise": "The gold label looks wrong to a human reader",
     "language": "Not (mainly) English",
 }
@@ -54,7 +55,8 @@ def report(run: str, results_dir: str = RESULTS_DIR) -> str:
         row = df[df["cause"] == cause].iloc[0]
         text = row["text"] if len(row["text"]) <= 160 else row["text"][:157] + "..."
         gold = "positive" if row["label"] == 1 else "negative"
-        lines.append(f"| {cause} | {count} | {CAUSES[cause]} | \"{cell(text)}\" (gold: {gold}) |")
+        note = f"; {cell(row['note'])}" if row["note"] else ""
+        lines.append(f"| {cause} | {count} | {CAUSES[cause]} | \"{cell(text)}\" (gold: {gold}{note}) |")
     text = "\n".join(lines) + "\n"
     with open(os.path.join(results_dir, f"errors_{run}.md"), "w", encoding="utf-8") as f:
         f.write(text)

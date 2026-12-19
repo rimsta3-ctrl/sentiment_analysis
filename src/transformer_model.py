@@ -25,7 +25,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from data_loader import load_splits
 from evaluate import RESULTS_DIR, compute_metrics, record_run
 
-MODEL_NAME = "distilbert-base-uncased"
+MODEL_NAME = "distilbert/distilbert-base-uncased"
 # The API and predict.py load the IMDB model by default.
 DEFAULT_MODEL_DIRS = {
     "imdb": "models/distilbert_sentiment",

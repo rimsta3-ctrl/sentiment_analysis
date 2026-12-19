@@ -61,7 +61,7 @@ def load_imdb(sample_size: int = None):
     """
     from datasets import load_dataset
 
-    ds = load_dataset("imdb")
+    ds = load_dataset("stanfordnlp/imdb")
     train_df = pd.DataFrame(ds["train"])
     test_df = pd.DataFrame(ds["test"])
 

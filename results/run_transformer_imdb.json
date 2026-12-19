@@ -1,0 +1,37 @@
+{
+  "model": "transformer",
+  "dataset": "imdb",
+  "date_utc": "2026-12-19 14:10",
+  "n_test": 25000,
+  "validation": {
+    "accuracy": 0.9206562668101129,
+    "f1": 0.9221019276472141,
+    "precision": 0.909375,
+    "recall": 0.9351901446170326
+  },
+  "test": {
+    "accuracy": 0.91028,
+    "f1": 0.911410403254473,
+    "precision": 0.9000702082845776,
+    "recall": 0.92304
+  },
+  "confusion_matrix": [
+    [
+      11219,
+      1281
+    ],
+    [
+      962,
+      11538
+    ]
+  ],
+  "config": {
+    "model_name": "distilbert/distilbert-base-uncased",
+    "epochs": 2,
+    "batch_size": 16,
+    "max_length": 256,
+    "seed": 42,
+    "n_train": 21063,
+    "n_val": 3718
+  }
+}

@@ -11,14 +11,18 @@ Two related pieces:
 
 | Dataset | Model | Test size | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|
-| IMDB | TF-IDF + LogReg | _not run yet_ | | | | |
-| IMDB | DistilBERT | _not run yet_ | | | | |
+| IMDB | TF-IDF + LogReg | 25,000 | 89.9% | 89.8% | 90.1% | 89.9% |
+| IMDB | DistilBERT | 25,000 | 91.0% | 90.0% | 92.3% | 91.1% |
 | Twitter | TF-IDF + LogReg | 1,871 | 75.4% | 76.1% | 71.9% | 73.9% |
-| Twitter | DistilBERT | _not run yet_ | | | | |
+| Twitter | DistilBERT | 1,871 | 80.2% | 79.2% | 80.2% | 79.7% |
 
-The missing runs need a GPU: `notebooks/train_distilbert_colab.ipynb` does all three. `python src/evaluate.py` rebuilds the table in `results/results.md`.
+DistilBERT gains 1.1 points of accuracy on IMDB and 4.8 points on Twitter. On long reviews, word counts already carry most of the signal, so the much cheaper baseline is close. DistilBERT reads only the first 256 tokens of each review.
 
-![Confusion matrix of the baseline on Twitter](results/confusion_baseline_twitter.png)
+`notebooks/train_distilbert_colab.ipynb` reproduces the IMDB and DistilBERT runs on a GPU. `python src/evaluate.py` rebuilds the table in `results/results.md`.
+
+| IMDB, DistilBERT | Twitter, DistilBERT |
+|---|---|
+| ![Confusion matrix of DistilBERT on IMDB](results/confusion_transformer_imdb.png) | ![Confusion matrix of DistilBERT on Twitter](results/confusion_transformer_twitter.png) |
 
 ### How the evaluation works
 
@@ -29,19 +33,22 @@ The missing runs need a GPU: `notebooks/train_distilbert_colab.ipynb` does all t
 
 ### Error analysis
 
-30 random errors of the Twitter baseline, read one by one ([examples](results/errors_baseline_twitter.md)):
+30 random test errors per run, read one by one. Examples and notes are in `results/errors_*.md` and `.csv`.
 
-| Cause | Count |
-|---|---|
-| No signal in the text once the emoticon is gone | 14 |
-| Clear cue that the model missed | 6 |
-| Label looks wrong | 3 |
-| Sarcasm | 3 |
-| Negation | 2 |
-| Mixed | 1 |
-| Not English | 1 |
+| Cause | IMDB, TF-IDF | IMDB, DistilBERT | Twitter, TF-IDF | Twitter, DistilBERT |
+|---|---|---|---|---|
+| Mixed opinion | 15 | 9 | 1 | 5 |
+| Clear cue that the model missed | 11 | 8 | 6 | 7 |
+| Verdict after the 256-token limit | - | 7 | - | - |
+| No signal in the text | 2 | 3 | 14 | 10 |
+| Label looks wrong | 1 | 2 | 3 | 6 |
+| Sarcasm | 1 | 1 | 3 | 2 |
+| Negation | 0 | 0 | 2 | 0 |
+| Not English | 0 | 0 | 1 | 0 |
 
-About half of the sampled errors cannot be decided from the text, by a model or a person. For another run:
+- **IMDB:** mixed reviews are the main difficulty. 18 of the 30 sampled DistilBERT errors are longer than 256 tokens, and in 7 of them the verdict is in the part it never reads. A longer `--max-length` is the first thing to try, on validation.
+- **Twitter:** about half of the sampled errors have no readable sentiment without the emoticon, or a label that looks wrong. That limits any model on this data.
+- The samples are small (30 per run) and the causes are one reader's judgement, so read them as tendencies.
 
 ```bash
 python src/error_analysis.py sample --run transformer_imdb   # 30 errors with an empty `cause` column
@@ -68,8 +75,6 @@ python src/predict.py --model baseline --text "This movie was absolutely incredi
 ```
 
 `--source` also accepts a CSV with `text` and `label` columns.
-
-> The `models/baseline_tfidf_logreg.joblib` currently in the repository was trained on the 40-row sample, not on IMDB. Replace it with the one from the notebook before quoting its predictions.
 
 ## API
 

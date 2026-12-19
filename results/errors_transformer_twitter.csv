@@ -1,0 +1,31 @@
+test_row,text,label,pred,confidence,cause,note
+1642,"@user [ also .... I Kath'd you earlier, you never responded ]",0,1,0.9463,missed_cue,'you never responded'
+223,Anchors at sea..,1,0,0.7498,no_signal,
+87,harryxhood you're really pretty and I love the feel of your account so yaya that's nice we don't talk at all which is upsetting,1,0,0.5426,mixed,'pretty' and 'upsetting'
+1598,Friend's lunch... yummmm #Nostalgia #TBS #KU.,1,0,0.7568,missed_cue,'yummmm'
+315,@user @user Fat cos he probably ate Yuna,1,0,0.8359,no_signal,an inside joke
+1294,"@user It was ""Currys"". They were close to home.",1,0,0.6735,no_signal,
+405,@user tud jst,1,0,0.9308,no_signal,
+628,@user @user can we all be gay together at least. Don't leave me out alone,0,1,0.6895,missed_cue,'Don't leave me out alone'
+1569,Awww baby Ylona awww dream team /(,0,1,0.6027,label_noise,'dream team' labelled negative
+672,"How do you turn notifications off?? I've had over 1,300 in the past few days",0,1,0.6679,no_signal,mild annoyance at most
+1264,"@user Hiya, I'm afraid we've already picked our riders for this year! We'll be on the look out again next year",1,0,0.7093,label_noise,a polite refusal labelled positive
+246,[explicit spam removed],0,1,0.919,label_noise,spam
+823,next year for sure though there's only 2 girls that piss me off,1,0,0.793,mixed,
+299,"I read David's tweet thinking ""damn only one month of summer left? That sucks"" but then I realized I start college August 24th too",1,0,0.928,mixed,'that sucks' then relief
+831,Its time 2 party http://t.co/hjnT6v40eT,1,0,0.6473,missed_cue,'time 2 party'
+1467,Funny how that happened when Phil was here too,1,0,0.9583,no_signal,
+0,"@user , some people How r u?",0,1,0.61,no_signal,
+1262,@user dead,1,0,0.9609,sarcasm,'dead' meaning very amused
+1705,@user yay ok!!!,1,0,0.7506,missed_cue,'yay ok!!!'
+512,@user thats the way we see it. west ham are a shit small club in london and villa are the 3rd biggest in brum,1,0,0.9085,label_noise,"an insult to a club, labelled positive"
+48,@user @user Fuck texting you funny dudes+dudettes Costs me a ~#Flippin' ~#Fortune500 I'm in ~#DivineDiscontent;}~the ~#AmNotness}~,1,0,0.8041,label_noise,complaint labelled positive
+947,Nice whilst it lasted #AFLBluesHawks,0,1,0.9886,sarcasm,rueful 'Nice whilst it lasted'
+396,@user little charles all grown up remember when we dyed your hair and it went rihanna red hahahaha that aint no ginge xxx,0,1,0.7276,label_noise,'hahahaha' labelled negative
+1289,@user So Cuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuute ♡,1,0,0.9474,missed_cue,'So Cuuuute'
+1358,@user - My self esteem was on the lowest,0,1,0.7204,missed_cue,'self esteem was on the lowest'
+729,"have fun in Osaka, super junior!! it would be lovely to watch their comeback stage though",0,1,0.9747,mixed,'have fun' but misses the show
+1213,whenever my sister sees me crying she texts me to ask if im okay aw someone cares,1,0,0.9266,mixed,"crying, but 'someone cares'"
+1017,I need something to do on Tuesday. I've got the whole day off,1,0,0.9456,no_signal,
+1016,@user @user then why would he say they did?,1,0,0.9403,no_signal,
+1859,@user I'm sofa surfing cunt,1,0,0.7238,no_signal,
