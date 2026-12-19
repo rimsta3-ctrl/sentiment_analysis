@@ -17,6 +17,8 @@ Metrics
 """
 import argparse
 import json
+import re
+import time
 from itertools import permutations
 from pathlib import Path
 
@@ -104,6 +106,29 @@ def run_regex(task: str, golden: list[dict]) -> dict[str, dict]:
             for g in golden}
 
 
+RETRY_WAITS_S = (10, 30, 60)
+
+
+def is_temporary(exc: Exception) -> bool:
+    """Server overload, timeout or per-minute limit. A daily quota or a bad key will not fix itself."""
+    text = f"{type(exc).__name__} {exc}"
+    if re.search(r"per_?day", text, re.I):
+        return False
+    return bool(re.search(r"\b(?:429|500|502|503|504)\b|timeout|timed out", text, re.I))
+
+
+def extract_with_retries(text: str, task, model, max_repairs: int):
+    for wait in RETRY_WAITS_S:
+        try:
+            return extract(text, task, model, max_repairs)
+        except Exception as exc:
+            if not is_temporary(exc):
+                raise
+            print(f"  temporary API error ({str(exc)[:60]}...), retrying in {wait}s")
+            time.sleep(wait)
+    return extract(text, task, model, max_repairs)
+
+
 def run_model(task: str, golden: list[dict], model, cache: Path, max_repairs: int = 2) -> dict[str, dict]:
     records = {r["id"]: r for r in read_jsonl(cache)}
     cache.parent.mkdir(parents=True, exist_ok=True)
@@ -111,7 +136,7 @@ def run_model(task: str, golden: list[dict], model, cache: Path, max_repairs: in
         if g["id"] in records:
             continue
         try:
-            result = extract(g["text"], TASKS[task], model, max_repairs)
+            result = extract_with_retries(g["text"], TASKS[task], model, max_repairs)
         except Exception as exc:  # API failure: not the model's answer, so not scored; retried on the next run
             print(f"{g['id']}: stopped by API error: {exc}")
             break

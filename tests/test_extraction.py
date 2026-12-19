@@ -229,3 +229,18 @@ def test_interrupted_run_resumes(tmp_path):
     model = FakeModel(GOOD)
     assert set(evaluate.run_model("rule", golden, model, cache)) == {"1", "2"}
     assert len(model.messages) == 1
+
+
+@pytest.mark.parametrize("message,calls", [
+    ("504 DEADLINE_EXCEEDED", 2),
+    ("429 RESOURCE_EXHAUSTED GenerateRequestsPerMinute", 2),
+    ("429 RESOURCE_EXHAUSTED GenerateRequestsPerDay", 1),
+    ("400 API key not valid", 1),
+])
+def test_only_temporary_api_errors_are_retried(tmp_path, monkeypatch, message, calls):
+    monkeypatch.setattr(evaluate.time, "sleep", lambda s: None)
+    golden = [{"id": "1", "tag": "t", "text": TEXT, "expected": {"rules": [rule()]}}]
+    model = FakeModel(RuntimeError(message), GOOD)
+    records = evaluate.run_model("rule", golden, model, tmp_path / "cache.jsonl")
+    assert len(model.messages) == calls
+    assert bool(records) is (calls == 2)
